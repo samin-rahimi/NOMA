@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#B9DED5"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>NOMA</title>
+<meta name="claude:search" content="NOMA is a personal digital home and planner with soft glass design. It keeps notes, quick ideas, projects, goals, a daily plan, drawn memories and an AI assistant. Six themes include strawberry matcha, sky and star modes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Vazirmatn:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: one glass "room" per screen, bottom dock, cards float over soft colour light */
+:root{--bg:#F8F7F2;--bg2:#F1F2ED;--card:#FFFFFF;--b1:#D6E9E8;--b2:#DCD5ED;--ac:#B9DED5;--ac2:#D6E9E8;--ac3:#C7E3BC;--fg:#34383A;--mute:#929A99;--line:#E5E9E4;--on:#34383A}
+:root{--edge:rgba(255,255,255,.95);--sh:0 12px 30px rgba(80,100,120,.14)}
+:root[data-noma=dark]{--bg:#20232D;--bg2:#292D3A;--card:#333849;--b1:#8EABC5;--b2:#C99FAF;--ac:#A99ACD;--ac2:#8EABC5;--ac3:#77718F;--fg:#BCBBBD;--mute:#AAA9B9;--line:#414658;--on:#20232D;--edge:rgba(255,255,255,.16);--sh:0 12px 32px rgba(0,0,0,.32);color-scheme:dark}
+:root[data-noma=matcha]{--bg:#FFF3F1;--bg2:#F9E5E3;--card:#FFFCF9;--b1:#E9B5BD;--b2:#DCE7D1;--ac:#C7E3BC;--ac2:#E9B5BD;--ac3:#F0C8C8;--fg:#57444C;--mute:#A48E8C;--line:#F0DAD8;--on:#57444C}
+:root[data-noma=morning]{--bg:#F1F7FA;--bg2:#E6F0F5;--card:#FFFFFF;--b1:#C6E4DF;--b2:#F5E7BC;--ac:#B9D8EA;--ac2:#C6E4DF;--ac3:#D8E9E9;--fg:#3D5262;--mute:#91A6B2;--line:#DCE9EF;--on:#3D5262}
+:root[data-noma=evening]{--bg:#2B2544;--bg2:#5C5380;--card:#3C325B;--b1:#D7AFC0;--b2:#F28B66;--ac:#BDB6D9;--ac2:#D7AFC0;--ac3:#EFC5B1;--fg:#E8DDD8;--mute:#A797A2;--line:#A978B8;--on:#2B2544;--edge:rgba(255,255,255,.16);--sh:0 12px 32px rgba(0,0,0,.32);color-scheme:dark}
+:root[data-noma=star]{--bg:#191C35;--bg2:#222744;--card:#2D3153;--b1:#91B8E2;--b2:#F5E57E;--ac:#B7A5E5;--ac2:#91B8E2;--ac3:#EBD9A5;--fg:#F5F1FF;--mute:#B0AAC8;--line:#444568;--on:#191C35;--edge:rgba(255,255,255,.16);--sh:0 12px 32px rgba(0,0,0,.32);color-scheme:dark}
+:root[data-noma=glow]{--bg:#D9CCD3;--bg2:#8C9DBB;--card:#FFFFFF;--b1:#53D3D0;--b2:#F3A8D8;--ac:#8B6CF5;--ac2:#53D3D0;--ac3:#9FD8F5;--fg:#17142A;--mute:#4E4A63;--line:#C9C3DA;--on:#17142A}
+:root[data-noma=glow]{--on:#fff}
+:root{--glass:color-mix(in srgb,var(--card) 58%,transparent);--strong:color-mix(in srgb,var(--ac) 62%,var(--fg))}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:300 15px/1.6 Outfit,Vazirmatn,system-ui,sans-serif;min-height:100vh}
+#sky{position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 0 15%,var(--b1),transparent 70%),radial-gradient(65% 45% at 100% 80%,var(--b2),transparent 70%)}
+:root[data-noma=star] #sky{background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 9%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 34%,#fff,transparent),radial-gradient(1px 1px at 34% 46%,#fff,transparent),radial-gradient(1.5px 1.5px at 8% 68%,#fff,transparent),radial-gradient(1px 1px at 58% 77%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 91%,#fff,transparent),radial-gradient(60% 40% at 0 15%,var(--b1),transparent 70%),radial-gradient(65% 45% at 100% 80%,var(--b2),transparent 70%)}
+#app{position:relative;max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 110px}
+h1,h2,h3{font-weight:500;margin:0;line-height:1.3}h1{font-size:27px}h2{font-size:19px}h3{font-size:15px}
+.mu{color:var(--mute);font-size:13px}
+.g{background:var(--glass);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--sh),inset 0 1px 0 var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:15px}
+.st{display:flex;flex-direction:column;gap:12px}.row{display:flex;gap:8px;align-items:center;min-width:0}.row>.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--edge);background:var(--glass);border-radius:99px;padding:8px 15px;box-shadow:0 3px 10px rgba(80,110,120,.1)}
+button:active{transform:scale(.97)}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.p{background:var(--ac);color:var(--on);border-color:transparent;font-weight:500}
+button.i{width:38px;height:38px;padding:0;flex:none}
+input,textarea,select{width:100%;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px 14px;min-width:0;font-size:16px}
+textarea{resize:vertical;min-height:100px}
+.seg{display:flex;padding:4px;gap:4px;border-radius:99px;background:var(--glass);border:1px solid var(--edge)}.seg button{flex:1;border:0;box-shadow:none;background:none;padding:7px}.seg button.on{background:var(--ac);color:var(--on)}
+.chk{display:flex;gap:10px;align-items:center;border-radius:99px;padding:9px 12px}
+.chk input{appearance:none;width:23px;height:23px;flex:none;padding:0;border-radius:8px;border:1.5px solid var(--ac);background:var(--glass)}
+.chk input:checked{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-9' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E")}
+.chk span{flex:1;min-width:0;overflow-wrap:anywhere}.chk.done span{text-decoration:line-through;opacity:.55}
+.x{border:0;background:none;box-shadow:none;color:var(--mute);padding:2px 8px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac3))}
+.ring{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--line) 0)}
+.ring b{width:64px;height:64px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:500}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.dock div{display:flex;width:100%;max-width:490px;justify-content:space-between;padding:6px}
+.dock button{border:0;background:none;box-shadow:none;padding:6px 8px;font-size:11px;line-height:1.2;color:var(--mute);border-radius:16px}.dock button b{display:block;font-size:19px;font-weight:400}.dock button.on{background:var(--ac);color:var(--on)}
+.tile{border-radius:22px;text-align:left;display:block;width:100%}.tile b{display:block;font-size:21px;font-weight:400}
+.full{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg)}
+.orb{width:min(90vw,420px);aspect-ratio:1;border:0;box-shadow:none;border-radius:50%;background:radial-gradient(closest-side,var(--ac) 0,var(--b1) 30%,var(--b2) 55%,transparent 100%);filter:blur(28px);animation:br 4s ease-in-out infinite}
+.hint{position:absolute;bottom:12%;pointer-events:none}
+@keyframes br{50%{transform:scale(1.12);opacity:.75}}
+.intro{background:linear-gradient(160deg,#9fd0ca,#c3bfe6 55%,#eec3c6);transition:opacity 1.6s}
+.intro h1{color:#fff;font-weight:300;font-size:clamp(54px,18vw,100px);letter-spacing:.24em;padding-left:.24em;text-shadow:0 2px 30px rgba(60,90,110,.35);animation:in 1.6s both}
+.intro.out{opacity:0}
+@keyframes in{from{opacity:0;filter:blur(14px)}}
+.msg{max-width:85%;padding:10px 15px;border-radius:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--ac);color:var(--on);border-bottom-right-radius:6px}.ai{align-self:flex-start;border-bottom-left-radius:6px}
+canvas{width:100%;aspect-ratio:4/3;background:#fffdf9;border-radius:18px;touch-action:none;border:1px solid var(--line)}
+.sw{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--edge);flex:none}.sw.on{outline:2px solid var(--fg)}
+.note{overflow-wrap:anywhere;white-space:pre-wrap}
+svg{max-width:100%;display:block}svg text{fill:var(--fg);font-size:11px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--fg);color:var(--bg);padding:8px 18px;border-radius:99px;font-size:13px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.g,.seg,button{background-image:linear-gradient(160deg,rgba(255,255,255,.4),rgba(255,255,255,0) 45%)}
+.g{box-shadow:var(--sh),inset 0 2px 1px var(--edge),inset 0 -10px 22px color-mix(in srgb,var(--ac2) 28%,transparent);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5)}
+button{box-shadow:0 5px 14px color-mix(in srgb,var(--ac) 30%,transparent),inset 0 1px 1px var(--edge)}
+button.p,.seg button.on,.dock button.on,.me{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),var(--ac);box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 65%,transparent),inset 0 -3px 8px color-mix(in srgb,var(--ac2) 60%,transparent)}
+.x{background-image:none;box-shadow:none}
+[data-noma=dark] .g,[data-noma=evening] .g,[data-noma=star] .g,[data-noma=dark] button:not(.p,.on),[data-noma=evening] button:not(.p,.on),[data-noma=star] button:not(.p,.on){background-image:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%)}
+[data-noma=glow] body{background:linear-gradient(155deg,#efdcd9,#c8bfd3 45%,#66799c);background-attachment:fixed}
+[data-noma=glow] .g{border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.28) 45%,rgba(190,170,255,.32) 75%,rgba(110,230,225,.38));box-shadow:0 18px 34px rgba(50,50,90,.25),6px 6px 24px rgba(83,211,208,.4),-4px 2px 22px rgba(243,168,216,.4),inset 0 2px 2px #fff,inset 0 -3px 6px rgba(255,255,255,.8)}
+[data-noma=glow] .dock .g{background:rgba(255,255,255,.75)}
+.chk input{border-color:var(--strong)}
+.chk input:checked{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-9' fill='none' stroke='%2334383A' stroke-width='3'/%3E%3C/svg%3E")}
+[data-noma=glow] .chk input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-9' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E")}
+</style><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<div id="sky"></div>
+<div id="app"></div>
+<nav class="dock" id="dock" hidden></nav>
+<div class="toast" id="toast" hidden></div>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let NS='';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('noma.'+(k==='acct'||k==='session'?'':NS)+k))??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem('noma.'+(k==='acct'||k==='session'?'':NS)+k,JSON.stringify(v))}catch(e){toast('Device storage is full or blocked')}};
+const DEF={notes:[],projects:[],goals:[],days:{},inbox:[],chat:[],log:{},settings:{theme:'auto',sound:true,name:'',delMem:[]}};
+const S={};for(const k in DEF)S[k]=load(k,structuredClone(DEF[k]));
+let mems=load('mem',[]),view='home',cur=null,date=day(),authMode='up',q='',busy=false;
+const db=null,me=null;let timers={};
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2200)}
+function save(k){const t=Date.now();store(k,S[k]);store(k+'.t',t);if(db&&me){clearTimeout(timers[k]);timers[k]=setTimeout(()=>db.collection('data/users/'+me).doc(k).set({t,v:JSON.stringify(S[k])}).catch(()=>toast('Saved on this device only')),800)}}
+function applyTheme(){let t=S.settings.theme;if(t==='auto'){const h=document.documentElement.dataset.theme;t=(h?h==='dark':matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}document.documentElement.dataset.noma=t}
+
+/* ---------- start, intro, sound ---------- */
+function start(){applyTheme();$('#app').innerHTML='<div class="full"><button class="orb" data-a="begin" aria-label="Enter NOMA"></button><span class="hint mu">tap the light</span></div>'}
+function chime(){if(!S.settings.sound)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();c.resume();const n=c.currentTime,out=c.createGain();out.connect(c.destination);
+out.gain.setValueAtTime(.0001,n);out.gain.exponentialRampToValueAtTime(.16,n+1);out.gain.setValueAtTime(.16,n+2.4);out.gain.exponentialRampToValueAtTime(.0001,n+4.6);
+[261.63,329.63,392,493.88,587.33].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.28,n+.3+i*.25);o.connect(g);g.connect(out);o.start(n);o.stop(n+4.7)});setTimeout(()=>c.close(),5000)}catch(e){}}
+function intro(){chime();$('#app').innerHTML='<div class="full intro"><h1>NOMA</h1></div>';
+setTimeout(()=>$('.intro')?.classList.add('out'),3000);setTimeout(enter,4600)}
+
+/* ---------- sign up / login (local to this device) ---------- */
+function auth(){$('#dock').hidden=true;const up=authMode==='up';
+$('#app').innerHTML=`<form class="st" id="auth" style="padding-top:6vh">
+<div class="g st"><div class="seg"><button type="button" class="${up?'on':''}" data-a="mode" data-v="up">Sign up</button><button type="button" class="${up?'':'on'}" data-a="mode" data-v="in">Login</button></div>
+<h1>${up?'Make your home':'Welcome back'}</h1><p class="mu" style="margin:0">${up?'A quiet place for your ideas, plans and memories.':'Your things are where you left them.'}</p>
+${up?'<input id="an" placeholder="Your name" required dir="auto" autocomplete="name">':''}
+<input id="ae" type="email" placeholder="Email" required autocomplete="email">
+<input id="ap" type="password" placeholder="Password (6+ characters)" minlength="6" required autocomplete="${up?'new-password':'current-password'}">
+<label class="chk g"><input type="checkbox" id="ak" checked><span>Keep me signed in</span></label>
+<button class="p">${up?'Create my NOMA':'Login'}</button></div>
+${CFG&&!up?'<button type="button" class="x" data-a="forgot">Forgot password?</button>':''}<p class="mu" style="text-align:center">${CFG?'We will email you a confirmation link.':'Test mode: no email confirmation yet. The lock stays on this device.'}</p></form>`}
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const CFG=window.FIREBASE_CONFIG;let fa=null;
+const script=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+const ready=!CFG?Promise.resolve():(async()=>{const u='https://www.gstatic.com/firebasejs/10.12.5/firebase-';await script(u+'app-compat.js');await script(u+'auth-compat.js');firebase.initializeApp(CFG);fa=firebase.auth();await new Promise(r=>{const off=fa.onAuthStateChanged(()=>{off();r()})})})().catch(()=>{});
+function useUser(id){NS=id?id+'.':'';for(const k in DEF)S[k]=load(k,structuredClone(DEF[k]));mems=load('mem',[])}
+function home(u){useUser(u.uid);if(!S.settings.name&&u.displayName){S.settings.name=u.displayName;save('settings')}go('home')}
+async function enter(){await ready;
+if(CFG){const u=fa?.currentUser;if(u)return u.emailVerified?home(u):verify();authMode='in';return auth()}
+if(load('session',false)&&load('acct',null))return go('home');authMode=load('acct',null)?'in':'up';auth()}
+function verify(){$('#dock').hidden=true;$('#app').innerHTML=`<div class="st" style="padding-top:14vh"><div class="g st" style="text-align:center"><h1>Check your email</h1><p>We sent a confirmation link to<br><b>${esc(fa.currentUser.email)}</b></p><p class="mu">Open the link, come back and press the button. Look in Spam too.</p><button class="p" data-a="verified">I confirmed my email</button><button data-a="resend">Send again</button><button class="x" data-a="logout">Use another email</button></div></div>`}
+const fail=e=>toast({'auth/email-already-in-use':'This email already has an account','auth/weak-password':'Use 6+ characters','auth/invalid-credential':'Email or password is wrong','auth/network-request-failed':'No connection to the sign-in server','auth/too-many-requests':'Too many tries. Wait a little'}[e.code]||'Sign-in failed');
+async function submitAuth(){const email=$('#ae').value.trim().toLowerCase(),pw=$('#ap').value,keep=$('#ak').checked,name=$('#an')?.value.trim();
+if(CFG){await ready;if(!fa)return toast('Sign-in server is unreachable');try{await fa.setPersistence(keep?'local':'session');
+if(authMode==='up'){const{user}=await fa.createUserWithEmailAndPassword(email,pw);await user.updateProfile({displayName:name});await user.sendEmailVerification();return verify()}
+const{user}=await fa.signInWithEmailAndPassword(email,pw);return user.emailVerified?home(user):verify()}catch(e){return fail(e)}}
+const h=await hash(email+'|'+pw),acct=load('acct',null);
+if(authMode==='up'){if(acct)return toast('This device already has an account. Use Login');store('acct',{email,h});S.settings.name=name;save('settings')}
+else{if(!acct)return toast('No account yet. Sign up first');if(acct.email!==email||acct.h!==h)return toast('Email or password is wrong')}
+store('session',keep);go('home')}
+
+/* ---------- shell ---------- */
+const DOCK=[['home','⌂','Home'],['space','▦','My Space'],['capture','＋','Capture'],['ai','✦','Helper'],['more','☰','More']];
+let news=null;
+const seen=()=>{try{return localStorage.getItem('noma.seen')}catch(e){return null}};
+function banner(){if(!news?.id||!news.message||seen()===String(news.id))return'';return `<div class="g st" dir="auto"><h3>${esc(news.title||'NOMA')}</h3><div class="note">${esc(news.message)}</div><button data-a="seen">OK ✓</button></div>`}
+async function getNews(){try{const r=await fetch('announce.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;news=await r.json();const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);if(!$('#dock').hidden&&!typing&&view!=='memories')render()}catch(e){}}
+getNews();document.addEventListener('visibilitychange',()=>{if(!document.hidden)getNews()});
+function go(v,id){view=v;cur=id??cur;render();scrollTo(0,0)}
+function render(){applyTheme();const d=$('#dock');d.hidden=false;d.innerHTML='<div class="g">'+DOCK.map(([v,i,l])=>`<button data-a="go" data-v="${v}" class="${view===v?'on':''}"><b>${i}</b>${l}</button>`).join('')+'</div>';$('#app').innerHTML='<div class="st">'+banner()+V[view]()+'</div>';if(view==='memories')setupCanvas();if(view==='ai')scrollTo(0,document.body.scrollHeight)}
+const head=(t,s,back)=>`<div class="row">${back?`<button class="i" data-a="go" data-v="${back}" aria-label="Back">‹</button>`:''}<div class="grow"><h1>${t}</h1><div class="mu">${s}</div></div></div>`;
+const chk=(t,done,a,id,sub='')=>`<div class="chk g ${done?'done':''}"><input type="checkbox" ${done?'checked':''} data-c="${a}" data-v="${id}" aria-label="done"><span dir="auto">${esc(t)}${sub?`<br><small class="mu">${esc(sub)}</small>`:''}</span><button class="x" data-a="del-${a}" data-v="${id}" aria-label="Delete">✕</button></div>`;
+const adder=(f,ph,extra='')=>`<form class="row" data-f="${f}">${extra}<input class="grow" name="t" placeholder="${ph}" required dir="auto" autocomplete="off"><button class="p i" aria-label="Add">＋</button></form>`;
+const empty=t=>`<div class="g mu" style="text-align:center">${t}</div>`;
+const pct=a=>a.length?Math.round(a.filter(x=>x.done).length*100/a.length):0;
+const dayData=d=>S.days[d]||(S.days[d]={tasks:[],water:0,mood:'',journal:''});
+const logDone=on=>{S.log[day()]=Math.max(0,(S.log[day()]||0)+(on?1:-1));save('log')};
+
+function week(){return [...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{n:d.toLocaleDateString('en',{weekday:'short'}),v:S.log[day(d)]||0}})}
+function chart(){const w=week(),m=Math.max(4,...w.map(x=>x.v)),p=w.map((x,i)=>[20+i*50,100-x.v/m*80]);let path='M'+p[0];for(let i=1;i<7;i++){const mx=(p[i-1][0]+p[i][0])/2;path+=` C${mx},${p[i-1][1]} ${mx},${p[i][1]} ${p[i]}`}
+return `<svg viewBox="0 0 340 122" role="img" aria-label="Tasks finished in the last 7 days"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--ac2);stop-opacity:0"/></linearGradient></defs><path d="${path} L320,100 L20,100Z" fill="url(#f)"/><path d="${path}" fill="none" style="stroke:var(--strong);stroke-width:2.5"/>${w.map((x,i)=>`<circle cx="${p[i][0]}" cy="${p[i][1]}" r="3.5" style="fill:var(--ac)"/><text x="${p[i][0]}" y="${p[i][1]-7}" text-anchor="middle">${x.v||''}</text><text x="${p[i][0]}" y="118" text-anchor="middle">${x.n}</text>`).join('')}</svg>`}
+function results(){if(!q)return'';const s=q.toLowerCase(),all=[...S.notes.map(n=>['notes',n.id,'Note',n.title+' '+n.body]),...S.projects.map(p=>['detail',p.id,'Project',p.name]),...S.goals.map(g=>['goals',g.id,'Goal',g.title]),...mems.map(m=>['memories',m.id,'Memory',m.text])].filter(r=>r[3].toLowerCase().includes(s)).slice(0,8);
+return all.length?all.map(r=>`<button class="tile" data-a="go" data-v="${r[0]}" data-id="${r[1]}"><span class="mu">${r[2]}</span> <span dir="auto">${esc(r[3].slice(0,60))}</span></button>`).join(''):empty('Nothing found')}
+
+const V={
+home(){const t=dayData(date=day()).tasks,h=new Date().getHours(),steps=S.projects.flatMap(p=>p.steps);
+return `<input id="search" placeholder="⌕  Search anything..." value="${esc(q)}" dir="auto"><div class="st" id="res">${results()}</div>
+${head(`Good ${h<12?'morning':h<18?'afternoon':'evening'}, <bdi>${esc(S.settings.name)||'friend'}</bdi>`,new Date().toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric'}))}
+<div class="g"><h3>Your week</h3><div class="mu">Tasks you finished</div>${chart()}</div>
+<div class="g row"><div class="ring" style="--p:${pct(t)}"><b>${pct(t)}%</b></div><div class="grow"><h3>Today</h3><div class="mu">${t.filter(x=>x.done).length} of ${t.length} done</div><button data-a="go" data-v="space">Open planner</button></div></div>
+<div class="g3">${[['Notes',S.notes.length,'notes'],['Projects',S.projects.length,'projects'],['Goals',S.goals.length,'goals']].map(x=>`<button class="tile" data-a="go" data-v="${x[2]}"><b>${x[1]}</b><span class="mu">${x[0]}</span></button>`).join('')}</div>
+<div class="g st"><h3>Project overview</h3>${S.projects.length?S.projects.slice(0,4).map(p=>`<div><div class="row"><span class="grow" dir="auto">${esc(p.name)}</span><span class="mu">${pct(p.steps)}%</span></div><div class="bar"><i style="width:${pct(p.steps)}%"></i></div></div>`).join(''):'<span class="mu">Your projects and their progress will show here.</span>'}</div>
+<div class="g2">${[['✎','Capture','Save an idea','capture'],['◎','Goals','Track progress','goals'],['❋','Connections','See your ideas','mind'],['❀','Memories','Write and draw','memories']].map(x=>`<button class="tile g" data-a="go" data-v="${x[3]}"><b>${x[0]}</b>${x[1]}<br><span class="mu">${x[2]}</span></button>`).join('')}</div>`},
+more(){return head('Your home','All rooms')+'<div class="g2">'+[['✎','Notes','notes'],['▤','Projects','projects'],['◎','Goals','goals'],['❋','Mind Connections','mind'],['❀','Memories','memories'],['⚙','Settings','settings']].map(x=>`<button class="tile g" data-a="go" data-v="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')+'</div>'},
+space(){const d=dayData(date),base=new Date(date+'T12:00');const strip=[-3,-2,-1,0,1,2,3].map(i=>{const x=new Date(base);x.setDate(x.getDate()+i);return `<button class="${i?'':'p'}" style="padding:7px 0;flex:1;min-width:0" data-a="date" data-v="${day(x)}"><small>${x.toLocaleDateString('en',{weekday:'narrow'})}</small><br>${x.getDate()}</button>`}).join('');
+return head('My Space','Your day, one page')+`<div class="row" style="gap:4px">${strip}</div>
+<div class="g st"><h3>Plan</h3>${d.tasks.slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).map(t=>chk(t.t,t.done,'task',t.id,t.time)).join('')||'<span class="mu">Add the first thing for this day.</span>'}${adder('task','New task','<input type="time" name="time" style="width:112px" aria-label="Time">')}</div>
+<div class="g st"><h3>Water</h3><div class="row wrap">${[1,2,3,4,5,6,7,8].map(i=>`<button class="i ${i<=d.water?'p':''}" data-a="water" data-v="${i}" aria-label="${i} glasses">${i}</button>`).join('')}</div>
+<h3>Mood</h3><div class="row">${['😌','😊','🤩','😐','😴','😔'].map(m=>`<button class="i ${d.mood===m?'p':''}" data-a="mood" data-v="${m}">${m}</button>`).join('')}</div>
+<h3>Evening line</h3><textarea data-i="journal" dir="auto" placeholder="One good thing about today...">${esc(d.journal)}</textarea></div>`},
+notes(){return head('Notes','Keep what matters','more')+`<form class="g st" data-f="note"><input name="t" placeholder="Title" required dir="auto"><textarea name="b" placeholder="Write... use #tags to connect ideas" dir="auto"></textarea><button class="p">Save note</button></form>
+${S.notes.slice().sort((a,b)=>!!b.pin-!!a.pin).map(n=>`<div class="g" ${n.id===cur?'style="border-color:var(--ac)"':''}><div class="row"><h3 class="grow" dir="auto">${n.pin?'★ ':''}${esc(n.title)}</h3><button class="x" data-a="pin" data-v="${n.id}">${n.pin?'Unpin':'Pin'}</button><button class="x" data-a="del-note" data-v="${n.id}" aria-label="Delete">✕</button></div><textarea data-i="note" data-v="${n.id}" dir="auto" style="min-height:70px">${esc(n.body)}</textarea></div>`).join('')||empty('Your notes will rest here.')}`},
+capture(){return head('Capture','Empty your head, sort it later')+`<form class="g st" data-f="cap"><textarea name="t" placeholder="What is on your mind?" required dir="auto"></textarea><button class="p">Catch it</button></form>
+${S.inbox.map(x=>`<div class="g st"><div class="note" dir="auto">${esc(x.t)}</div><div class="row wrap"><button data-a="to-note" data-v="${x.id}">→ Note</button><button data-a="to-task" data-v="${x.id}">→ Today</button><button data-a="to-goal" data-v="${x.id}">→ Goal</button><button data-a="to-proj" data-v="${x.id}">→ Project</button><button class="x" data-a="del-inbox" data-v="${x.id}" aria-label="Delete">✕</button></div></div>`).join('')||empty('Inbox is clear.')}`},
+projects(){return head('Projects','Small steps, real things','more')+adder('proj','New project name')+(S.projects.map(p=>`<button class="tile g st" data-a="go" data-v="detail" data-id="${p.id}"><div class="row"><h3 class="grow" dir="auto">${esc(p.name)}</h3><span class="mu">${p.steps.filter(x=>x.done).length}/${p.steps.length}</span></div><div class="bar"><i style="width:${pct(p.steps)}%"></i></div></button>`).join('')||empty('Start a project above.'))},
+detail(){const p=S.projects.find(x=>x.id===cur);if(!p)return V.projects();
+return head(`<bdi>${esc(p.name)}</bdi>`,'Project details','projects')+`<div class="g row"><div class="ring" style="--p:${pct(p.steps)}"><b>${pct(p.steps)}%</b></div><div class="grow"><h3>Progress</h3><div class="mu">${p.steps.filter(x=>x.done).length} of ${p.steps.length} done</div></div></div>
+<textarea data-i="pnote" dir="auto" placeholder="What is this project about?">${esc(p.about)}</textarea>${p.steps.map(s=>chk(s.t,s.done,'step',s.id)).join('')}${adder('step','Add a step')}<button data-a="del-proj" data-v="${p.id}">Delete project</button>`},
+goals(){return head('Goals','One step is enough','more')+adder('goal','New goal')+(S.goals.map(g=>`<div class="g st"><div class="row"><div class="ring" style="--p:${pct(g.steps)}"><b>${pct(g.steps)}%</b></div><h2 class="grow" dir="auto">${esc(g.title)}</h2><button class="x" data-a="del-goal" data-v="${g.id}" aria-label="Delete goal">✕</button></div>${g.steps.map(s=>chk(s.t,s.done,'gstep',g.id+':'+s.id)).join('')}<form class="row" data-f="gstep" data-v="${g.id}"><input class="grow" name="t" placeholder="Add a step" required dir="auto"><button class="i" aria-label="Add">＋</button></form></div>`).join('')||empty('Name a goal, then break it into ticks.'))},
+ai(){return head('NOMA Helper','A simple helper, works offline')+(S.chat.map((m,i)=>`<div class="msg ${m.r==='user'?'me':'ai g'}" dir="auto">${esc(m.c)}</div>${m.r==='user'||!m.c?'':`<div><button class="x" data-a="keep" data-v="${i}">Save to notes</button></div>`}`).join('')||empty('Ask for your plan, your inbox or your next goal step.'))+
+`<div class="row wrap">${['Plan my day','Sort my inbox','Next goal step'].map(x=>`<button data-a="ask" data-v="${x}">${x}</button>`).join('')}</div>`+adder('chat','plan, inbox, goal, add ...')+(S.chat.length?'<button class="x" data-a="clear">Clear chat</button>':'')},
+mind(){const items=[...S.notes.map(n=>({l:n.title,s:n.title+' '+n.body})),...S.projects.map(p=>({l:p.name,s:p.name+' '+p.about})),...S.goals.map(g=>({l:g.title,s:g.title}))].slice(0,14);
+const words=items.map(x=>new Set((x.s.toLowerCase().match(/[#\p{L}\p{N}_\u200c]{4,}/gu)||[]).map(w=>w.replace('#',''))));const pos=items.map((_,i)=>{const a=i/items.length*6.283-1.57,r=i%2?125:95;return[170+Math.cos(a)*r,170+Math.sin(a)*r]});let lines='',links=[];
+items.forEach((a,i)=>{for(let j=i+1;j<items.length;j++){const c=[...words[i]].filter(w=>words[j].has(w));if(c.length){lines+=`<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" style="stroke:var(--ac);stroke-width:1.5"/>`;links.push([a.l,items[j].l,c.slice(0,3).join(', ')])}}});
+return head('Mind Connections','Ideas that share words are linked','more')+(items.length?`<div class="g"><svg viewBox="0 0 340 340">${lines}${items.map((x,i)=>`<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="11" style="fill:var(--${['ac','ac2','ac3'][i%3]})"/><text x="${pos[i][0]}" y="${pos[i][1]+25}" text-anchor="middle">${esc(x.l.slice(0,14))}</text>`).join('')}</svg></div>`+(links.map(l=>`<div class="g" dir="auto">${esc(l[0])} ↔ ${esc(l[1])}<div class="mu">${esc(l[2])}</div></div>`).join('')||empty('No links yet. Add the same #tag to two notes.')):empty('Write two notes with a shared #tag to see them connect.'))},
+memories(){return head('Memories','Write it, draw it','more')+`<div class="g st"><textarea id="mt" dir="auto" placeholder="Today I want to remember..."></textarea><canvas id="cv" width="600" height="450"></canvas>
+<div class="row wrap">${['#2f4148','#6fb3ac','#e3a1a4','#a99fd6','#f0b85a','#7ea7e0','#fffdf9'].map((c,i)=>`<button class="sw ${c===pen.c?'on':''}" style="background:${c}" data-a="pen" data-v="${c}" aria-label="${i===6?'Eraser':'Colour '+c}"></button>`).join('')}</div>
+<div class="row"><input type="range" min="2" max="34" value="${pen.w}" id="pw" aria-label="Brush size" class="grow"><button data-a="wipe">Clear</button></div><button class="p" data-a="savemem">Keep this memory</button></div>
+${mems.slice().sort((a,b)=>b.at-a.at).map(m=>`<div class="g st"><div class="row"><span class="mu grow">${new Date(m.at).toLocaleDateString('en',{dateStyle:'medium'})}</span><button class="x" data-a="del-mem" data-v="${m.id}" aria-label="Delete">✕</button></div>${m.img&&m.img.startsWith('data:image/')?`<img src="${esc(m.img)}" alt="drawing" style="border-radius:16px">`:''}<div class="note" dir="auto">${esc(m.text)}</div></div>`).join('')}`},
+settings(){const th=[['auto','Auto'],['light','Light'],['dark','Dark'],['matcha','Strawberry matcha'],['morning','Morning sky'],['evening','Evening sky'],['star','Star mode'],['glow','Glass glow']];
+return head('Settings','Make it yours','more')+`<div class="g st"><h3>Theme</h3><div class="g2">${th.map(t=>`<button class="${S.settings.theme===t[0]?'p':''}" data-a="theme" data-v="${t[0]}">${t[1]}</button>`).join('')}</div></div>
+<div class="g st"><h3>Name</h3><input data-i="name" value="${esc(S.settings.name)}" dir="auto"><label class="chk g"><input type="checkbox" data-c="sound" ${S.settings.sound?'checked':''}><span>Welcome sound</span></label></div>
+<div class="g st"><h3>Backup</h3><button data-a="export">Download backup</button><label class="mu">Restore from a backup file<input type="file" id="imp" accept=".json,application/json"></label></div><button data-a="logout">Log out</button>`}
+};
+
+/* ---------- drawing ---------- */
+const pen={c:'#2f4148',w:6};let dirty=false;
+function setupCanvas(){const cv=$('#cv'),x=cv.getContext('2d');x.fillStyle='#fffdf9';x.fillRect(0,0,600,450);x.lineCap=x.lineJoin='round';dirty=false;let last=null;
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*450/r.height]};
+const line=(a,b)=>{x.strokeStyle=pen.c;x.lineWidth=pen.w;x.beginPath();x.moveTo(...a);x.lineTo(b[0]+.01,b[1]);x.stroke();dirty=true};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);last=at(e);line(last,last)};cv.onpointermove=e=>{if(last){const p=at(e);line(last,p);last=p}};cv.onpointerup=cv.onpointercancel=()=>last=null}
+const memCol=()=>db.collection('data/users/'+me+'/lists/mem');
+
+/* ---------- AI ---------- */
+function answer(text){const t=text.trim(),d=dayData(day()),add=t.match(/^(?:add|کار)\s*[:：]?\s+(.+)/i);
+if(add){d.tasks.push({id:uid(),t:add[1],done:false});save('days');return 'Added to today: '+add[1]}
+if(/plan|برنامه/i.test(t)){const l=d.tasks.filter(x=>!x.done);return l.length?'Start with one small thing:\n'+l.map((x,i)=>`${i+1}. ${x.t}`).join('\n'):'Today is open. Type "add" and a task.'}
+if(/inbox|ایده/i.test(t))return S.inbox.length?`You have ${S.inbox.length} ideas waiting:\n`+S.inbox.map(x=>'• '+x.t).join('\n')+'\nOpen Capture to sort them.':'Your inbox is clear.';
+if(/goal|هدف/i.test(t)){const g=S.goals.find(x=>pct(x.steps)<100||!x.steps.length);if(!g)return 'No open goal. Add one in Goals.';const n=g.steps.find(x=>!x.done);return `${g.title}\nNext step: ${n?n.t:'write one small step you can do in 10 minutes.'}`}
+return 'I understand: "plan", "inbox", "goal", and "add ..." for a new task.'}
+function ask(text){S.chat.push({r:'user',c:text},{r:'assistant',c:answer(text)});save('chat');go('ai')}
+
+/* ---------- events ---------- */
+const drop=(k,id)=>{S[k]=S[k].filter(x=>x.id!==id);save(k)};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(a==='begin')return intro();if(a==='seen'){try{localStorage.setItem('noma.seen',String(news.id))}catch(x){}return render()}if(a==='mode'){authMode=v;return auth()}
+if(a==='go'){q='';return go(v,b.dataset.id)}
+if(a==='ask')return ask(v);
+if(a.startsWith('del-')&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete?';return}
+if(a==='date')date=v;
+if(a==='water'){const d=dayData(date);d.water=d.water===+v?v-1:+v;save('days')}
+if(a==='mood'){dayData(date).mood=v;save('days')}
+if(a==='del-task'){const d=dayData(date);d.tasks=d.tasks.filter(x=>x.id!==v);save('days')}
+if(a==='del-step'){const p=S.projects.find(x=>x.id===cur);p.steps=p.steps.filter(x=>x.id!==v);save('projects')}
+if(a==='del-gstep'){const[g,s]=v.split(':'),go_=S.goals.find(x=>x.id===g);go_.steps=go_.steps.filter(x=>x.id!==s);save('goals')}
+if(a==='del-note')drop('notes',v);if(a==='del-goal')drop('goals',v);if(a==='del-inbox')drop('inbox',v);
+if(a==='del-proj'){drop('projects',v);view='projects'}
+if(a==='pin'){const n=S.notes.find(x=>x.id===v);n.pin=!n.pin;save('notes')}
+if(a.startsWith('to-')){const x=S.inbox.find(i=>i.id===v),t=x.t,short=t.split('\n')[0].slice(0,60);
+if(a==='to-note'){S.notes.unshift({id:uid(),title:short,body:t});save('notes')}
+if(a==='to-task'){dayData(day()).tasks.push({id:uid(),t,done:false});save('days')}
+if(a==='to-goal'){S.goals.unshift({id:uid(),title:t,steps:[]});save('goals')}
+if(a==='to-proj'){S.projects.unshift({id:uid(),name:short,about:t,steps:[]});save('projects')}
+drop('inbox',v);toast('Moved')}
+if(a==='keep'){S.notes.unshift({id:uid(),title:'From NOMA AI',body:S.chat[v].c});save('notes');return toast('Saved to notes')}
+if(a==='clear'){S.chat=[];save('chat')}
+if(a==='pen'){pen.c=v;document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===b));return}
+if(a==='wipe'){$('#cv').getContext('2d').fillRect(0,0,600,450);dirty=false;return}
+if(a==='savemem'){const text=$('#mt').value.trim();if(!text&&!dirty)return toast('Write or draw something first');const m={id:uid(),at:Date.now(),text,img:dirty?$('#cv').toDataURL('image/jpeg',.7):''};mems.push(m);store('mem',mems);if(db&&me)memCol().doc(m.id).set(m).catch(()=>toast('Saved on this device only'));toast('Kept')}
+if(a==='del-mem'){mems=mems.filter(m=>m.id!==v);store('mem',mems);S.settings.delMem.push(v);save('settings');if(db&&me)memCol().doc(v).delete().catch(()=>{})}
+if(a==='theme'){S.settings.theme=v;save('settings')}
+if(a==='verified'){await fa.currentUser.reload();return fa.currentUser.emailVerified?home(fa.currentUser):toast('Not confirmed yet')}
+if(a==='resend'){try{await fa.currentUser.sendEmailVerification();toast('Sent')}catch(x){fail(x)}return}
+if(a==='forgot'){const m=$('#ae').value.trim();if(!m)return toast('Type your email first');try{await fa.sendPasswordResetEmail(m);toast('Reset link sent')}catch(x){fail(x)}return}
+if(a==='logout'){await fa?.signOut();store('session',false);$('#dock').hidden=true;authMode='in';return auth()}
+if(a==='export'){const data={mems};for(const k in DEF)data[k]=S[k];const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));l.download='noma-backup.json';l.click();return}
+render()});
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,v=t.dataset.v;
+if(t.id==='imp'){const f=t.files[0];if(!f)return;f.text().then(s=>{const d=JSON.parse(s);for(const k in DEF)if(d[k]&&typeof d[k]==='object'){S[k]={...structuredClone(DEF[k]),...d[k]};if(Array.isArray(DEF[k]))S[k]=Array.isArray(d[k])?d[k]:[];save(k)}if(Array.isArray(d.mems)){mems=d.mems;store('mem',mems);if(db&&me)mems.forEach(m=>memCol().doc(String(m.id)).set(m).catch(()=>{}))}render();toast('Restored')}).catch(()=>toast('This is not a NOMA backup'));return}
+if(!c)return;const on=t.checked;
+if(c==='sound'){S.settings.sound=on;return save('settings')}
+if(c==='task'){dayData(date).tasks.find(x=>x.id===v).done=on;save('days');logDone(on)}
+if(c==='step'){S.projects.find(x=>x.id===cur).steps.find(x=>x.id===v).done=on;save('projects');logDone(on)}
+if(c==='gstep'){const[g,s]=v.split(':');S.goals.find(x=>x.id===g).steps.find(x=>x.id===s).done=on;save('goals');logDone(on)}
+render()});
+document.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;
+if(t.id==='search'){q=t.value;$('#res').innerHTML=results()}
+if(t.id==='pw')pen.w=+t.value;
+if(i==='journal'){dayData(date).journal=t.value;save('days')}
+if(i==='note'){S.notes.find(x=>x.id===t.dataset.v).body=t.value;save('notes')}
+if(i==='pnote'){S.projects.find(x=>x.id===cur).about=t.value;save('projects')}
+if(i==='name'){S.settings.name=t.value;save('settings')}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='auth')return submitAuth();
+const k=f.dataset.f,t=f.elements.t.value.trim();if(!t)return;
+if(k==='chat')return ask(t);
+if(k==='task'){dayData(date).tasks.push({id:uid(),t,time:f.elements.time.value,done:false});save('days')}
+if(k==='note'){S.notes.unshift({id:uid(),title:t,body:f.elements.b.value});save('notes')}
+if(k==='cap'){S.inbox.unshift({id:uid(),t});save('inbox')}
+if(k==='proj'){S.projects.unshift({id:uid(),name:t,about:'',steps:[]});save('projects')}
+if(k==='step'){S.projects.find(x=>x.id===cur).steps.push({id:uid(),t,done:false});save('projects')}
+if(k==='goal'){S.goals.unshift({id:uid(),title:t,steps:[]});save('goals')}
+if(k==='gstep'){S.goals.find(x=>x.id===f.dataset.v).steps.push({id:uid(),t,done:false});save('goals')}
+render()});
+
+start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>
